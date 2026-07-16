@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>H1 Summary & H2 Plan — Ahmed Hashim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js';"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';"></script>
+<style>
+  :root{
+    --void:#0A0912;
+    --panel:#14121F;
+    --panel-2:#1B1830;
+    --line:#2C2745;
+    --violet:#7C5CFC;
+    --violet-dim:#4C3A9E;
+    --magenta:#E14BD1;
+    --teal:#34D8B0;
+    --amber:#F0B44E;
+    --text:#F1EEFB;
+    --muted:#948FB3;
+    --muted-2:#6A6488;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 500px at 15% -10%, rgba(124,92,252,0.20), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(225,75,209,0.10), transparent 55%),
+      var(--void);
+    color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px; margin:0 auto; padding:0 28px 90px 28px;}
+
+  /* circuit trace backdrop for header */
+  header{padding:50px 0 30px 0; border-bottom:1px solid var(--line); position:relative; overflow:hidden;}
+  .trace-svg{position:absolute; inset:0; width:100%; height:100%; opacity:.55; pointer-events:none;}
+  header .inner{position:relative; z-index:2;}
+  .eyebrow{font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--violet); margin-bottom:12px; display:flex; align-items:center; gap:8px;}
+  .eyebrow::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--teal); box-shadow:0 0 8px var(--teal);}
+  h1{font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:44px; line-height:1.05; margin:0 0 12px 0; color:var(--text); letter-spacing:-0.01em;}
+  .subhead{display:flex; flex-wrap:wrap; gap:28px; align-items:baseline; margin-top:16px;}
+  .subhead .item{font-family:'IBM Plex Mono', monospace; font-size:12.5px; color:var(--muted);}
+  .subhead .item b{color:var(--text); font-weight:600;}
+  .unit-chips{display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;}
+  .unit-chip{font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.04em; padding:6px 12px; border-radius:20px; border:1px solid var(--line); background:rgba(124,92,252,0.08); color:var(--muted);}
+  .unit-chip b{color:var(--violet);}
+  .stamp{position:absolute; top:44px; right:0; z-index:2; border:1px solid var(--magenta); color:var(--magenta); font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:11.5px; letter-spacing:.1em; padding:6px 12px; border-radius:4px; background:rgba(225,75,209,0.06);}
+
+  .tabs{display:flex; gap:8px; margin:32px 0 0 0;}
+  .tab{font-family:'IBM Plex Mono', monospace; font-size:12.5px; letter-spacing:.06em; text-transform:uppercase; padding:12px 22px; cursor:pointer; background:transparent; color:var(--muted); border:1px solid var(--line); border-radius:8px; transition:all .15s ease;}
+  .tab.active{background:linear-gradient(135deg, var(--violet), var(--violet-dim)); color:#fff; border-color:transparent; box-shadow:0 6px 20px rgba(124,92,252,0.35);}
+  .panels{padding-top:34px;}
+  .panel{display:none;}
+  .panel.active{display:block; animation:fade .35s ease;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+  .section{margin-bottom:46px;}
+  .section-head{display:flex; align-items:center; gap:14px; margin-bottom:18px;}
+  .section-num{font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--void); background:var(--violet); box-shadow:0 0 12px rgba(124,92,252,.6); border-radius:50%; width:26px; height:26px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-weight:700;}
+  .section h2{font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:22px; margin:0; color:var(--text);}
+  .section p.lead{color:var(--muted); font-size:14px; margin:0 0 20px 40px; max-width:700px;}
+  .indent{margin-left:40px;}
+
+  table.data{width:100%; border-collapse:collapse; background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; font-size:13.5px;}
+  table.data th{text-align:left; font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); background:var(--panel-2); padding:12px 16px; border-bottom:1px solid var(--line);}
+  table.data td{padding:13px 16px; border-bottom:1px solid var(--line); vertical-align:top; color:var(--text);}
+  table.data tr:last-child td{border-bottom:none;}
+  table.data td.num{font-family:'IBM Plex Mono', monospace;}
+  .unit-tag{display:inline-block; font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.04em; padding:2px 8px; border-radius:4px; margin-right:2px; background:rgba(124,92,252,.15); color:var(--violet);}
+  /* unit-tag colors are now assigned inline per division by JS (see renderDashboard) */
+
+  .led{display:inline-flex; align-items:center; gap:6px; font-family:'IBM Plex Mono', monospace; font-size:10.5px; letter-spacing:.05em; text-transform:uppercase;}
+  .led::before{content:""; width:7px; height:7px; border-radius:50%;}
+  .led.done{color:var(--teal);} .led.done::before{background:var(--teal); box-shadow:0 0 6px var(--teal);}
+  .led.progress{color:var(--amber);} .led.progress::before{background:var(--amber); box-shadow:0 0 6px var(--amber);}
+  .led.risk{color:var(--magenta);} .led.risk::before{background:var(--magenta); box-shadow:0 0 6px var(--magenta);}
+  .editable{color:var(--magenta); font-style:italic;}
+
+  /* KPI cards - work-order ticket style */
+  .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-left:40px;}
+  .kpi{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px 16px; position:relative;}
+  .kpi::before{content:""; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg, var(--violet), var(--magenta)); border-radius:10px 10px 0 0;}
+  .kpi .val{font-family:'IBM Plex Mono', monospace; font-weight:600; font-size:26px; color:var(--text);}
+  .kpi .delta{font-family:'IBM Plex Mono', monospace; font-size:11px; margin-left:6px;}
+  .kpi .delta.up{color:var(--teal);}
+  .kpi .delta.down{color:var(--magenta);}
+  .kpi .lbl{font-size:11px; color:var(--muted); margin-top:6px; line-height:1.35;}
+
+  .chart-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:16px; margin:20px 0 0 40px;}
+  .chart-grid.thirds{grid-template-columns:1fr 1fr 1fr;}
+  .chart-grid.single{grid-template-columns:1fr;}
+  .chart-card{background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px 20px 14px 20px;}
+  .chart-card h3{font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:0 0 12px 0; font-weight:600;}
+  .chart-card .note{font-size:11px; color:var(--muted-2); margin-top:10px; font-style:italic;}
+  .chart-wrap{position:relative; height:210px;}
+  .chart-wrap.tall{height:240px;}
+
+  .callout{margin-left:40px; border-left:3px solid var(--magenta); background:rgba(225,75,209,0.07); padding:14px 18px; font-size:13.5px; color:var(--text); border-radius:0 8px 8px 0;}
+  .callout b{color:var(--magenta);}
+  ul.compact{margin:0 0 0 40px; padding-left:18px; font-size:13.5px; line-height:1.8; color:var(--text);}
+  ul.compact li::marker{color:var(--violet);}
+
+  .data-flag{display:inline-flex; align-items:center; gap:6px; font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:.05em; text-transform:uppercase; color:var(--amber); border:1px dashed var(--amber); padding:4px 10px; border-radius:20px; margin-left:40px; margin-bottom:16px; opacity:.85;}
+  .data-flag::before{content:"◆"; font-size:8px;}
+
+  .controls{position:fixed; bottom:24px; right:24px; z-index:5; display:flex; gap:8px;}
+  .btn{font-family:'IBM Plex Mono', monospace; font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; background:linear-gradient(135deg, var(--violet), var(--violet-dim)); color:#fff; border:none; padding:12px 18px; border-radius:8px; cursor:pointer; box-shadow:0 6px 22px rgba(124,92,252,.4);}
+  .btn:hover{filter:brightness(1.1);}
+
+  footer{margin-top:56px; padding-top:20px; border-top:1px solid var(--line); font-family:'IBM Plex Mono', monospace; font-size:10.5px; color:var(--muted-2); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;}
+
+  @media (max-width:860px){ .chart-grid, .chart-grid.thirds{grid-template-columns:1fr;} }
+  @media (max-width:720px){
+    h1{font-size:32px;}
+    .kpis{grid-template-columns:repeat(2,1fr); margin-left:0;}
+    .section p.lead, .callout, ul.compact, .indent, table.data, .chart-grid, .data-flag{margin-left:0;}
+    .stamp{position:static; display:inline-block; margin-top:16px;}
+  }
+  @media print{
+    .controls{display:none;} .tab{display:none;}
+    .panel{display:block !important; page-break-after:always;}
+    body{background:var(--void);}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <svg class="trace-svg" viewBox="0 0 1120 220" preserveAspectRatio="none">
+      <g stroke="#7C5CFC" stroke-width="1" fill="none" opacity="0.35">
+        <path d="M0 40 H260 L300 80 H520" />
+        <path d="M0 120 H140 L180 160 H460 L500 120 H900" />
+        <path d="M1120 30 H860 L820 70 H620" />
+        <path d="M1120 160 H960 L920 200 H700" />
+      </g>
+      <g fill="#7C5CFC" opacity="0.6">
+        <circle cx="260" cy="40" r="3"/><circle cx="520" cy="80" r="3"/>
+        <circle cx="140" cy="120" r="3"/><circle cx="460" cy="160" r="3"/><circle cx="900" cy="120" r="3"/>
+        <circle cx="860" cy="30" r="3"/><circle cx="620" cy="70" r="3"/>
+        <circle cx="960" cy="160" r="3"/><circle cx="700" cy="200" r="3"/>
+      </g>
+    </svg>
+    <div class="inner">
+      <div class="stamp">DRAFT — PENDING LINE MANAGER REVIEW</div>
+      <div class="eyebrow">PK HR &nbsp;·&nbsp; H1 Summary &amp; H2 Plan &nbsp;·&nbsp; 2026</div>
+      <h1>Ahmed Hashim</h1>
+      <div class="subhead">
+        <div class="item">Role: <b>HR Business Partner — After-Sales Service</b></div>
+        <div class="item">Format: <b>7 min presentation + 3 min Q&amp;A</b></div>
+      </div>
+      <div class="unit-chips" id="unitChips">
+        <div class="unit-chip">Loading divisions…</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="h1">H1 Summary</div>
+    <div class="tab" data-tab="h2">H2 Plan</div>
+  </div>
+
+  <div class="panels">
+
+    <!-- ============ H1 SUMMARY ============ -->
+    <div class="panel active" id="h1">
+
+      <div class="section">
+        <div class="section-head"><div class="section-num">1</div><h2>Work Review</h2></div>
+        <p class="lead">HR focus across the after-sales service network in H1 — staffing, attendance, and skill readiness across Service Centers, Warehouse, and Repair Lab, so device turnaround isn't blocked by people gaps.</p>
+
+        <div class="kpis">
+          <div class="kpi"><div class="val" id="kpiHeadcount">—</div><div class="lbl" id="kpiHeadcountLbl">total headcount across all 3 units</div></div>
+          <div class="kpi"><div class="val" id="kpiAttrition">—</div><div class="lbl" id="kpiAttritionLbl">attrition rate, H1</div></div>
+          <div class="kpi"><div class="val" id="kpiCert">—</div><div class="lbl" id="kpiCertLbl">repair technicians certified to current skill matrix</div></div>
+          <div class="kpi"><div class="val" id="kpiAttendance">—</div><div class="lbl" id="kpiAttendanceLbl">attendance compliance across the network</div></div>
+        </div>
+
+        <div class="data-flag" id="dataFlag">Loading data…</div>
+
+        <table class="data" style="margin-left:40px; width:calc(100% - 40px);">
+          <thead><tr><th>Unit</th><th>H1 Focus</th><th>Status</th><th>Impact</th></tr></thead>
+          <tbody id="workReviewBody">
+            <tr><td colspan="4" style="color:var(--muted); font-style:italic;">Loading…</td></tr>
+          </tbody>
+        </table>
+
+        <div class="chart-grid" style="margin-top:20px;">
+          <div class="chart-card">
+            <h3>Headcount by unit</h3>
+            <div class="chart-wrap"><canvas id="headcountChart"></canvas></div>
+            <div class="note">Current staffing split across the after-sales network.</div>
+          </div>
+          <div class="chart-card">
+            <h3>Attrition — H1 trend</h3>
+            <div class="chart-wrap"><canvas id="attritionChart"></canvas></div>
+            <div class="note">Monthly attrition rate, all units combined.</div>
+          </div>
+        </div>
+
+        <div class="chart-grid thirds" style="margin-top:16px;">
+          <div class="chart-card">
+            <h3>Technician certification</h3>
+            <div class="chart-wrap"><canvas id="certChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Attendance compliance by unit</h3>
+            <div class="chart-wrap"><canvas id="attendanceChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3>Open roles by unit</h3>
+            <div class="chart-wrap"><canvas id="openRolesChart"></canvas></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><div class="section-num">2</div><h2>OGSM</h2></div>
+        <table class="data" style="margin-left:40px; width:calc(100% - 40px);">
+          <tbody>
+            <tr><td style="width:16%;"><b>Objective</b></td><td>Ensure Service Centers, Warehouse, and Repair Lab are staffed and skilled to meet device turnaround SLAs.</td></tr>
+            <tr><td><b>Goal</b></td><td class="editable">Repair Lab technician certification at [X]% and network-wide attrition under [Y]% by [date].</td></tr>
+            <tr><td><b>Strategy</b></td><td>Right-size counter and warehouse shift coverage against real demand; build a certification pipeline so repair capacity isn't dependent on a handful of senior technicians.</td></tr>
+            <tr><td><b>Measure</b></td><td>Headcount vs. demand by unit, attrition rate, certification %, attendance compliance.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><div class="section-num">3</div><h2>Key Battle</h2></div>
+        <div class="callout">
+          <b>Toughest problem in H1:</b> <span class="editable">Repair Lab technician shortage during a peak return-volume period causing backlog — describe how coverage was managed (overtime, cross-training, temporary reallocation from another unit), and the outcome.</span>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><div class="section-num">4</div><h2>Support Required</h2></div>
+        <ul class="compact">
+          <li class="editable">Headcount approval to close the Repair Lab technician gap ahead of H2 peak season</li>
+          <li class="editable">Budget for the technician certification program (trainer time / vendor certification cost)</li>
+          <li class="editable">Alignment with Warehouse ops on shift-pattern changes before rollout</li>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- ============ H2 PLAN ============ -->
+    <div class="panel" id="h2">
+
+      <div class="section">
+        <div class="section-head"><div class="section-num">1</div><h2>Objectives</h2></div>
+        <ul class="compact" id="h2ObjectivesList">
+          <li style="color:var(--muted); font-style:italic;">Loading…</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><div class="section-num">2</div><h2>Strategies</h2></div>
+        <table class="data" style="margin-left:40px; width:calc(100% - 40px);">
+          <tbody id="h2StrategiesBody">
+            <tr><td colspan="2" style="color:var(--muted); font-style:italic;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><div class="section-num">3</div><h2>Key Work</h2></div>
+        <table class="data" style="margin-left:40px; width:calc(100% - 40px);">
+          <thead><tr><th>Milestone</th><th>Division</th><th class="num">Target</th><th>Status</th></tr></thead>
+          <tbody id="h2KeyWorkBody">
+            <tr><td colspan="4" style="color:var(--muted); font-style:italic;">Loading…</td></tr>
+          </tbody>
+        </table>
+
+        <div class="chart-grid single" style="margin-top:20px;">
+          <div class="chart-card">
+            <h3>H2 headcount plan by unit</h3>
+            <div class="chart-wrap tall"><canvas id="h2HeadcountChart"></canvas></div>
+            <div class="note">Planned headcount trajectory by division as H2 initiatives land.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head"><div class="section-num">4</div><h2>Key Battles</h2></div>
+        <div id="h2KeyBattlesContainer">
+          <div class="callout" style="color:var(--muted); font-style:italic;">Loading…</div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <footer>
+    <span id="footerDivisions">PK HR — H1 Summary &amp; H2 Plan Submission</span>
+    <span>Draft generated for review · edit red italic fields and sample chart data before presenting</span>
+  </footer>
+</div>
+
+<div class="controls">
+  <span id="dataSourceBadge" style="align-self:center; font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--muted); background:var(--panel); border:1px solid var(--line); padding:8px 12px; border-radius:8px;">Loading data…</span>
+  <button class="btn" style="background:var(--panel-2); box-shadow:none; border:1px solid var(--line);" onclick="document.getElementById('excelInput').click()">Load Excel File</button>
+  <input type="file" id="excelInput" accept=".xlsx,.xls" style="display:none;">
+  <button class="btn" onclick="window.print()">Print / Save PDF</button>
+</div>
+
+<script>
+  if (typeof Chart === 'undefined') {
+    var warn = document.createElement('div');
+    warn.style.cssText = 'max-width:1120px;margin:20px auto 0 auto;padding:14px 18px;background:rgba(225,75,209,0.12);border:1px solid #E14BD1;border-radius:8px;color:#F1EEFB;font-family:IBM Plex Mono, monospace;font-size:12.5px;';
+    warn.innerHTML = 'Chart.js failed to load from the CDN (likely no internet access, or the domain is blocked on this network) — charts will stay blank, but KPIs and tables below will still populate from Excel data.';
+    document.querySelector('.wrap').prepend(warn);
+  } else {
+    Chart.defaults.font.family = "'IBM Plex Mono', monospace";
+    Chart.defaults.font.size = 11;
+    Chart.defaults.color = '#948FB3';
+  }
+
+  /* ---------- tab switching ---------- */
+  document.querySelectorAll('.tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+      document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active');});
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  const EXCEL_FILE = 'h1_h2_data.xlsx';
+  const MONTH_ORDER = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const H1_MONTHS = MONTH_ORDER.slice(0,6);
+  const H2_MONTHS = MONTH_ORDER.slice(6,12);
+  const PALETTE = ['#7C5CFC','#F0B44E','#34D8B0','#E14BD1','#5B7FFF','#FF6F61','#4FD1E8','#B8C24A'];
+  let charts = {};
+
+  /* ---------- built-in sample data (long format — same shape a real workbook has) ---------- */
+  function genSample(){
+    const divisions = ['Service Centers','Warehouse','Repair Lab','Quality Control'];
+    const start = {'Service Centers':44,'Warehouse':17,'Repair Lab':22,'Quality Control':9};
+    const leavers = {'Service Centers':[2,1,2,1,1,1],'Warehouse':[1,0,1,0,1,0],'Repair Lab':[2,2,1,1,1,0],'Quality Control':[0,1,0,0,1,0]};
+    const hires   = {'Service Centers':[1,2,1,2,1,2],'Warehouse':[1,0,1,1,0,1],'Repair Lab':[1,1,2,1,2,2],'Quality Control':[1,0,1,0,1,1]};
+    const h2grow  = {'Service Centers':[1,0,1,0,1,1],'Warehouse':[0,1,0,1,0,0],'Repair Lab':[2,1,2,1,1,1],'Quality Control':[0,0,1,0,0,1]};
+    const Headcount = [];
+    const running = Object.assign({}, start);
+    H1_MONTHS.forEach((m,i) => divisions.forEach(d => {
+      const lv = leavers[d][i], nh = hires[d][i];
+      Headcount.push({Division:d, Month:m, Headcount:running[d], Leavers:lv, NewHires:nh});
+      running[d] = running[d] - lv + nh;
+    }));
+    H2_MONTHS.forEach((m,i) => divisions.forEach(d => {
+      running[d] = running[d] + h2grow[d][i];
+      Headcount.push({Division:d, Month:m, Headcount:running[d], Leavers:0, NewHires:h2grow[d][i]});
+    }));
+    const Certification = [
+      {Division:'Service Centers',Status:'Certified',Count:30},{Division:'Service Centers',Status:'In training',Count:10},{Division:'Service Centers',Status:'Not started',Count:5},
+      {Division:'Warehouse',Status:'Certified',Count:12},{Division:'Warehouse',Status:'In training',Count:3},{Division:'Warehouse',Status:'Not started',Count:3},
+      {Division:'Repair Lab',Status:'Certified',Count:14},{Division:'Repair Lab',Status:'In training',Count:7},{Division:'Repair Lab',Status:'Not started',Count:4},
+      {Division:'Quality Control',Status:'Certified',Count:6},{Division:'Quality Control',Status:'In training',Count:3},{Division:'Quality Control',Status:'Not started',Count:1}
+    ];
+    const Attendance = [
+      {Division:'Service Centers',Compliance:94},{Division:'Warehouse',Compliance:97},{Division:'Repair Lab',Compliance:91},{Division:'Quality Control',Compliance:96}
+    ];
+    const OpenRoles = [
+      {Division:'Service Centers',OpenRoles:2},{Division:'Warehouse',OpenRoles:1},{Division:'Repair Lab',OpenRoles:5},{Division:'Quality Control',OpenRoles:1}
+    ];
+    const WorkReview = [
+      {Division:'Service Centers', Focus:'Rebalanced counter staffing against walk-in volume by location', Status:'Live', Impact:'Avg. customer wait time cut from 14 to 9 min'},
+      {Division:'Warehouse', Focus:'Restructured shift coverage for faulty-unit intake & dispatch', Status:'Live', Impact:'Intake backlog reduced by 22%'},
+      {Division:'Repair Lab', Focus:'Built a technician skill matrix and certification tracker', Status:'In progress', Impact:'14 of 24 technicians certified on flagship models'},
+      {Division:'Quality Control', Focus:'Stood up a dedicated QC headcount line and inspection checklist', Status:'In progress', Impact:'Post-repair defect escapes down 18%'}
+    ];
+    const H2Objectives = [
+      {Objective:'Close the Repair Lab technician gap and lift certification coverage to 80%'},
+      {Objective:'Bring Service Centers attrition below 2% through targeted retention actions'},
+      {Objective:'Standardize Warehouse shift coverage against seasonal intake volume'},
+      {Objective:'Embed Quality Control checks at every repair handoff point'}
+    ];
+    const H2Strategies = [
+      {Strategy:'Certify ahead of demand', Description:'Run the Repair Lab certification track on a rolling cohort basis so new capacity is ready before peak return season, not reacting to it.'},
+      {Strategy:'Retention at the counter', Description:'Exit-interview themes from Service Centers feed directly into a retention action plan, reviewed monthly.'},
+      {Strategy:'Demand-matched shifts', Description:'Warehouse shift patterns re-cut against historical intake seasonality instead of a flat roster.'},
+      {Strategy:'QC at the handoff', Description:'Quality Control checkpoints added between Repair Lab and dispatch, not just at final audit.'}
+    ];
+    const H2KeyWork = [
+      {Milestone:'Launch Repair Lab certification cohort 1', Division:'Repair Lab', Target:'Aug', Status:'Planned'},
+      {Milestone:'Roll out retention action plan from exit-interview themes', Division:'Service Centers', Target:'Sep', Status:'Planned'},
+      {Milestone:'Re-cut Warehouse shift roster against seasonal demand', Division:'Warehouse', Target:'Sep', Status:'Planned'},
+      {Milestone:'Stand up handoff checkpoints', Division:'Quality Control', Target:'Oct', Status:'Planned'},
+      {Milestone:'Peak-season staffing review, all divisions', Division:'Service Centers, Warehouse, Repair Lab, Quality Control', Target:'Nov', Status:'At risk'}
+    ];
+    const H2KeyBattles = [
+      {Risk:'Anticipated risk', Description:'Peak return-season volume could outpace Repair Lab certification timelines — plan calls for a temporary cross-trained buffer from Warehouse as a fallback if cohort 1 slips.'}
+    ];
+    return { Headcount, Certification, Attendance, OpenRoles, WorkReview, H2Objectives, H2Strategies, H2KeyWork, H2KeyBattles };
+  }
+  const SAMPLE = genSample();
+
+  /* ---------- helpers ---------- */
+  function monthIndex(m){ const i = MONTH_ORDER.indexOf(m); return i === -1 ? 999 : i; }
+  function sortMonths(arr){ return Array.from(new Set(arr)).sort((a,b) => monthIndex(a) - monthIndex(b)); }
+  function tagFor(name){
+    const words = String(name).trim().split(/\s+/);
+    if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+    return String(name).slice(0,2).toUpperCase();
+  }
+  function hex2rgba(hex, a){
+    const v = hex.replace('#','');
+    const r = parseInt(v.substring(0,2),16), g = parseInt(v.substring(2,4),16), b = parseInt(v.substring(4,6),16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+  }
+  function statusLedClass(status){
+    const s = (status||'').toLowerCase();
+    if (s === 'live' || s === 'done') return 'done';
+    if (s === 'at risk' || s === 'risk') return 'risk';
+    return 'progress';
+  }
+  function statusColor(status){
+    const s = (status||'').toLowerCase();
+    if (s.indexOf('certif') !== -1 || s === 'done' || s === 'live') return '#34D8B0';
+    if (s.indexOf('train') !== -1 || s.indexOf('progress') !== -1 || s.indexOf('plan') !== -1) return '#F0B44E';
+    if (s.indexOf('risk') !== -1) return '#E14BD1';
+    return '#5A5480';
+  }
+
+  /* ---------- build a fully computed model from whatever divisions/rows exist ---------- */
+  function buildModel(raw){
+    const Headcount = raw.Headcount || [];
+    const Certification = raw.Certification || [];
+    const Attendance = raw.Attendance || [];
+    const OpenRoles = raw.OpenRoles || [];
+    const WorkReview = raw.WorkReview || [];
+    const H2Objectives = raw.H2Objectives || [];
+    const H2Strategies = raw.H2Strategies || [];
+    const H2KeyWork = raw.H2KeyWork || [];
+    const H2KeyBattles = raw.H2KeyBattles || [];
+
+    // master division list: union, ordered by first appearance (Headcount first, most authoritative)
+    const seen = new Set();
+    const divisions = [];
+    [Headcount, Certification, Attendance, OpenRoles, WorkReview].forEach(sheet => {
+      sheet.forEach(row => {
+        const d = row.Division;
+        if (d && !seen.has(d)) { seen.add(d); divisions.push(d); }
+      });
+    });
+    const colorFor = d => { const i = divisions.indexOf(d); return i === -1 ? '#8B86AE' : PALETTE[i % PALETTE.length]; };
+
+    // months actually present in Headcount data, split into H1 / H2, chronologically sorted
+    const monthsPresent = sortMonths(Headcount.map(r => r.Month));
+    const h1Months = monthsPresent.filter(m => H1_MONTHS.indexOf(m) !== -1);
+    const h2Months = monthsPresent.filter(m => H2_MONTHS.indexOf(m) !== -1);
+    const latestH1Month = h1Months.length ? h1Months[h1Months.length - 1] : null;
+
+    // headcount by division for the latest H1 month
+    const headcountByDivisionLatest = {};
+    Headcount.forEach(r => { if (r.Month === latestH1Month) headcountByDivisionLatest[r.Division] = Number(r.Headcount) || 0; });
+    const totalHeadcount = Object.values(headcountByDivisionLatest).reduce((a,b) => a+b, 0);
+
+    // attrition trend across ALL divisions present that month, for every H1 month found
+    const attritionTrend = h1Months.map(m => {
+      let hc = 0, lv = 0;
+      Headcount.forEach(r => { if (r.Month === m) { hc += Number(r.Headcount)||0; lv += Number(r.Leavers)||0; } });
+      return { month: m, rate: hc > 0 ? (lv / hc) * 100 : 0 };
+    });
+    const latestAttritionRate = attritionTrend.length ? attritionTrend[attritionTrend.length - 1].rate : 0;
+
+    // H2 headcount pivoted: division -> [values aligned to h2Months]
+    const h2ByDivision = {};
+    divisions.forEach(d => { h2ByDivision[d] = h2Months.map(m => {
+      const row = Headcount.find(r => r.Division === d && r.Month === m);
+      return row ? Number(row.Headcount)||0 : null;
+    }); });
+
+    // certification: aggregate by status across all divisions
+    const certOrder = [];
+    const certByStatus = {};
+    Certification.forEach(r => {
+      const s = r.Status;
+      if (!(s in certByStatus)) { certByStatus[s] = 0; certOrder.push(s); }
+      certByStatus[s] += Number(r.Count) || 0;
+    });
+    const certTotal = Object.values(certByStatus).reduce((a,b)=>a+b,0);
+    const certCertified = certOrder.filter(s => (s||'').toLowerCase().indexOf('certif') !== -1)
+      .reduce((sum,s) => sum + certByStatus[s], 0);
+    const certRate = certTotal > 0 ? (certCertified / certTotal) * 100 : 0;
+
+    // attendance: division -> compliance, plus headcount-weighted average
+    const attendanceByDivision = {};
+    Attendance.forEach(r => { attendanceByDivision[r.Division] = Number(r.Compliance) || 0; });
+    let wSum = 0, wTotal = 0;
+    Object.keys(attendanceByDivision).forEach(d => {
+      const w = headcountByDivisionLatest[d];
+      if (w) { wSum += attendanceByDivision[d] * w; wTotal += w; }
+    });
+    const attendanceAvg = wTotal > 0
+      ? wSum / wTotal
+      : (Object.values(attendanceByDivision).reduce((a,b)=>a+b,0) / (Object.keys(attendanceByDivision).length || 1));
+
+    // open roles: division -> count
+    const openRolesByDivision = {};
+    OpenRoles.forEach(r => { openRolesByDivision[r.Division] = Number(r.OpenRoles) || 0; });
+
+    return {
+      divisions, colorFor,
+      h1Months, h2Months, latestH1Month,
+      headcountByDivisionLatest, totalHeadcount,
+      attritionTrend, latestAttritionRate,
+      h2ByDivision,
+      certOrder, certByStatus, certRate,
+      attendanceByDivision, attendanceAvg,
+      openRolesByDivision,
+      WorkReview,
+      H2Objectives, H2Strategies, H2KeyWork, H2KeyBattles
+    };
+  }
+
+  function destroy(id){ if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+  function buildCharts(m){
+    if (typeof Chart === 'undefined') return;
+
+    const hcDivisions = m.divisions.filter(d => d in m.headcountByDivisionLatest);
+    destroy('headcountChart');
+    charts.headcountChart = new Chart(document.getElementById('headcountChart'), {
+      type: 'doughnut',
+      data: { labels: hcDivisions, datasets: [{ data: hcDivisions.map(d => m.headcountByDivisionLatest[d]), backgroundColor: hcDivisions.map(m.colorFor), borderColor:'#14121F', borderWidth:4 }] },
+      options: { responsive:true, maintainAspectRatio:false, cutout:'66%', plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, padding:12, color:'#F1EEFB' } } } }
+    });
+
+    destroy('attritionChart');
+    charts.attritionChart = new Chart(document.getElementById('attritionChart'), {
+      type: 'line',
+      data: { labels: m.attritionTrend.map(r=>r.month), datasets: [{ data: m.attritionTrend.map(r=>Number(r.rate.toFixed(2))), borderColor:'#E14BD1', backgroundColor:'rgba(225,75,209,0.12)', fill:true, tension:.35, pointRadius:3, pointBackgroundColor:'#E14BD1' }] },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ y:{ beginAtZero:true, grid:{ color:'#2C2745' } }, x:{ grid:{ display:false } } } }
+    });
+
+    destroy('certChart');
+    charts.certChart = new Chart(document.getElementById('certChart'), {
+      type: 'bar',
+      data: { labels: m.certOrder, datasets: [{ data: m.certOrder.map(s=>m.certByStatus[s]), backgroundColor: m.certOrder.map(statusColor), borderRadius:4 }] },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ y:{ beginAtZero:true, grid:{ color:'#2C2745' } }, x:{ grid:{ display:false } } } }
+    });
+
+    const attDivisions = m.divisions.filter(d => d in m.attendanceByDivision);
+    destroy('attendanceChart');
+    charts.attendanceChart = new Chart(document.getElementById('attendanceChart'), {
+      type: 'bar',
+      data: { labels: attDivisions, datasets: [{ data: attDivisions.map(d=>m.attendanceByDivision[d]), backgroundColor: attDivisions.map(m.colorFor), borderRadius:4 }] },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ y:{ beginAtZero:true, max:100, grid:{ color:'#2C2745' } }, x:{ grid:{ display:false } } } }
+    });
+
+    const orDivisions = m.divisions.filter(d => d in m.openRolesByDivision);
+    destroy('openRolesChart');
+    charts.openRolesChart = new Chart(document.getElementById('openRolesChart'), {
+      type: 'bar',
+      data: { labels: orDivisions, datasets: [{ data: orDivisions.map(d=>m.openRolesByDivision[d]), backgroundColor: orDivisions.map(m.colorFor), borderRadius:4 }] },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false} }, scales:{ y:{ beginAtZero:true, grid:{ color:'#2C2745' } }, x:{ grid:{ display:false } } } }
+    });
+
+    const h2Divisions = m.divisions.filter(d => (m.h2ByDivision[d]||[]).some(v => v !== null));
+    destroy('h2HeadcountChart');
+    charts.h2HeadcountChart = new Chart(document.getElementById('h2HeadcountChart'), {
+      type: 'bar',
+      data: { labels: m.h2Months, datasets: h2Divisions.map(d => ({ label:d, data:(m.h2ByDivision[d]||[]).map(v=>v===null?0:v), backgroundColor:m.colorFor(d), stack:'s' })) },
+      options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, padding:12, color:'#F1EEFB' } } },
+        scales:{ x:{ grid:{ display:false }, stacked:true }, y:{ stacked:true, beginAtZero:true, grid:{ color:'#2C2745' } } } }
+    });
+  }
+
+  function buildKPIs(m){
+    document.getElementById('kpiHeadcount').textContent = m.totalHeadcount || '—';
+    document.getElementById('kpiHeadcountLbl').textContent = 'total headcount across ' + m.divisions.length + ' division' + (m.divisions.length===1?'':'s') + (m.latestH1Month ? ' (' + m.latestH1Month + ')' : '');
+
+    document.getElementById('kpiAttrition').textContent = m.attritionTrend.length ? m.latestAttritionRate.toFixed(1) + '%' : '—';
+    document.getElementById('kpiAttritionLbl').textContent = 'attrition rate' + (m.latestH1Month ? ', ' + m.latestH1Month : '') + ' — leavers ÷ headcount, all divisions';
+
+    document.getElementById('kpiCert').textContent = m.certOrder.length ? Math.round(m.certRate) + '%' : '—';
+    document.getElementById('kpiCertLbl').textContent = 'certified, all divisions tracked';
+
+    document.getElementById('kpiAttendance').textContent = Object.keys(m.attendanceByDivision).length ? Math.round(m.attendanceAvg) + '%' : '—';
+    document.getElementById('kpiAttendanceLbl').textContent = 'attendance compliance, headcount-weighted avg.';
+  }
+
+  function divisionTagsHtml(m, divisionField){
+    if (!divisionField) return '';
+    return String(divisionField).split(',').map(name => {
+      const d = name.trim();
+      if (!d) return '';
+      const color = m.colorFor(d);
+      return '<span class="unit-tag" style="background:' + hex2rgba(color,0.15) + ';color:' + color + '">' + tagFor(d) + '</span> ';
+    }).join('');
+  }
+
+  function buildWorkReview(m){
+    const tbody = document.getElementById('workReviewBody');
+    tbody.innerHTML = '';
+    m.WorkReview.forEach(row => {
+      const color = m.colorFor(row.Division);
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><span class="unit-tag" style="background:' + hex2rgba(color,0.15) + ';color:' + color + '">' + tagFor(row.Division) + '</span> ' + row.Division + '</td>' +
+        '<td>' + row.Focus + '</td>' +
+        '<td><span class="led ' + statusLedClass(row.Status) + '">' + row.Status + '</span></td>' +
+        '<td>' + row.Impact + '</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  function buildH2Objectives(m){
+    const ul = document.getElementById('h2ObjectivesList');
+    ul.innerHTML = '';
+    if (!m.H2Objectives.length) { ul.innerHTML = '<li style="color:var(--muted); font-style:italic;">No objectives in H2Objectives sheet yet.</li>'; return; }
+    m.H2Objectives.forEach(row => {
+      const li = document.createElement('li');
+      li.textContent = row.Objective;
+      ul.appendChild(li);
+    });
+  }
+
+  function buildH2Strategies(m){
+    const tbody = document.getElementById('h2StrategiesBody');
+    tbody.innerHTML = '';
+    if (!m.H2Strategies.length) { tbody.innerHTML = '<tr><td colspan="2" style="color:var(--muted); font-style:italic;">No rows in H2Strategies sheet yet.</td></tr>'; return; }
+    m.H2Strategies.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td style="width:22%;"><b>' + row.Strategy + '</b></td><td>' + row.Description + '</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  function buildH2KeyWork(m){
+    const tbody = document.getElementById('h2KeyWorkBody');
+    tbody.innerHTML = '';
+    if (!m.H2KeyWork.length) { tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted); font-style:italic;">No rows in H2KeyWork sheet yet.</td></tr>'; return; }
+    m.H2KeyWork.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + row.Milestone + '</td>' +
+        '<td>' + divisionTagsHtml(m, row.Division) + '</td>' +
+        '<td class="num">' + row.Target + '</td>' +
+        '<td><span class="led ' + statusLedClass(row.Status) + '">' + row.Status + '</span></td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  function buildH2KeyBattles(m){
+    const wrap = document.getElementById('h2KeyBattlesContainer');
+    wrap.innerHTML = '';
+    if (!m.H2KeyBattles.length) { wrap.innerHTML = '<div class="callout" style="color:var(--muted); font-style:italic;">No rows in H2KeyBattles sheet yet.</div>'; return; }
+    m.H2KeyBattles.forEach(row => {
+      const div = document.createElement('div');
+      div.className = 'callout';
+      div.style.marginBottom = '10px';
+      div.innerHTML = '<b>' + (row.Risk || 'Anticipated risk') + ':</b> <span>' + row.Description + '</span>';
+      wrap.appendChild(div);
+    });
+  }
+
+  function buildHeaderChips(m){
+    const wrap = document.getElementById('unitChips');
+    wrap.innerHTML = '';
+    m.divisions.forEach(d => {
+      const chip = document.createElement('div');
+      chip.className = 'unit-chip';
+      const hc = m.headcountByDivisionLatest[d];
+      chip.style.borderColor = hex2rgba(m.colorFor(d), 0.4);
+      chip.innerHTML = '<b style="color:' + m.colorFor(d) + '">' + d + '</b>' + (hc ? ' — ' + hc + ' headcount' : '');
+      wrap.appendChild(chip);
+    });
+  }
+
+  function render(raw, sourceLabel){
+    const m = buildModel(raw);
+    buildKPIs(m);
+    buildWorkReview(m);
+    buildHeaderChips(m);
+    buildCharts(m);
+    buildH2Objectives(m);
+    buildH2Strategies(m);
+    buildH2KeyWork(m);
+    buildH2KeyBattles(m);
+    const badge = document.getElementById('dataSourceBadge');
+    const flag = document.getElementById('dataFlag');
+    const footer = document.getElementById('footerDivisions');
+    if (footer) footer.textContent = 'PK HR — H1 Summary & H2 Plan Submission' + (m.divisions.length ? ' · ' + m.divisions.join(' · ') : '');
+    if (badge) badge.textContent = 'Data source: ' + sourceLabel + ' · ' + m.divisions.length + ' division' + (m.divisions.length===1?'':'s') + ' detected';
+    if (flag) {
+      if (sourceLabel.indexOf('sample') !== -1) {
+        flag.style.display = '';
+        flag.textContent = 'Sample data — load ' + EXCEL_FILE + ' to replace with real figures';
+      } else {
+        flag.style.display = 'none';
+      }
+    }
+  }
+
+  /* ---------- turn a parsed workbook into the raw sheet shape ---------- */
+  function workbookToRaw(wb){
+    const sheet = name => wb.SheetNames.indexOf(name) === -1 ? [] : XLSX.utils.sheet_to_json(wb.Sheets[name]);
+    return {
+      Headcount: sheet('Headcount'),
+      Certification: sheet('Certification'),
+      Attendance: sheet('Attendance'),
+      OpenRoles: sheet('OpenRoles'),
+      WorkReview: sheet('WorkReview'),
+      H2Objectives: sheet('H2Objectives'),
+      H2Strategies: sheet('H2Strategies'),
+      H2KeyWork: sheet('H2KeyWork'),
+      H2KeyBattles: sheet('H2KeyBattles')
+    };
+  }
+
+  /* ---------- initial render with sample data, then try to auto-load the workbook ---------- */
+  render(SAMPLE, 'sample data (built-in)');
+
+  if (typeof XLSX === 'undefined') {
+    const badge = document.getElementById('dataSourceBadge');
+    if (badge) badge.textContent = 'Excel library failed to load — using sample data';
+  } else {
+    fetch(EXCEL_FILE)
+      .then(res => { if (!res.ok) throw new Error('not found'); return res.arrayBuffer(); })
+      .then(buf => { render(workbookToRaw(XLSX.read(buf, { type: 'array' })), EXCEL_FILE); })
+      .catch(() => {
+        // Expected when opened directly as a file:// page — browsers block fetching local
+        // files that way. Use the "Load Excel File" button instead, or serve this folder
+        // over http:// (e.g. `python -m http.server`) so auto-load can work.
+        const badge = document.getElementById('dataSourceBadge');
+        if (badge) badge.textContent = 'Data source: sample data — click "Load Excel File" to use ' + EXCEL_FILE;
+      });
+  }
+
+  /* ---------- manual file picker fallback (always works, any protocol, any load state) ---------- */
+  document.getElementById('excelInput').addEventListener('change', function(e){
+    const file = e.target.files[0];
+    if (!file) return;
+    if (typeof XLSX === 'undefined') { alert('The Excel-reading library failed to load from the CDN, so this file can\'t be parsed right now.'); return; }
+    const reader = new FileReader();
+    reader.onload = function(evt){
+      try { render(workbookToRaw(XLSX.read(evt.target.result, { type: 'array' })), file.name); }
+      catch (err) { alert('Could not read that file as an Excel workbook: ' + err.message); }
+    };
+    reader.readAsArrayBuffer(file);
+  });
+</script>
+
+</body>
+</html>
